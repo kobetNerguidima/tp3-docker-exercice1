@@ -1,0 +1,37 @@
+name: CI/CD Calculator ESTM
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Installer les dépendances et tester
+        run: |
+          pip install -r requirements.txt
+          python -m pytest tests/
+
+      # Point 4 : Connexion et Publication sur Docker Hub
+      - name: Connexion a Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build et Push de l'image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          # Remplacement par ton vrai username Docker Hub
+          tags: nerguikobet/calculator-app:latest
